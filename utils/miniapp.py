@@ -35,6 +35,44 @@ def _urls(bot, token: str) -> dict:
     return out
 
 
+_VIDEO_EXT = (".mp4", ".mkv", ".mov", ".webm", ".avi", ".m4v", ".ts", ".flv", ".3gp", ".wmv", ".mpg", ".mpeg")
+_IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp", ".heic", ".tif", ".tiff")
+_AUDIO_EXT = (".mp3", ".m4a", ".flac", ".wav", ".ogg", ".opus", ".aac")
+
+
+def _category(kind, name) -> str:
+    """video | image | audio | other, from the stored Telegram kind (documents: from the file extension)."""
+    if kind in ("video", "animation", "video_note"):
+        return "video"
+    if kind == "photo":
+        return "image"
+    if kind in ("audio", "voice"):
+        return "audio"
+    n = str(name or "").lower()
+    if n.endswith(_VIDEO_EXT):
+        return "video"
+    if n.endswith(_IMAGE_EXT):
+        return "image"
+    if n.endswith(_AUDIO_EXT):
+        return "audio"
+    return "other"
+
+
+async def _type_counts(ids: list):
+    """{"video": n, "image": n, "audio": n, "other": n} for a link's files, or None if it cannot be worked out (the page then shows only the total)."""
+    try:
+        seen = {}
+        async for d in db.files_col.find({"msg_id": {"$in": ids}}, {"msg_id": 1, "kind": 1, "name": 1}):
+            seen.setdefault(d["msg_id"], (d.get("kind"), d.get("name")))
+        out = {"video": 0, "image": 0, "audio": 0, "other": 0}
+        for i in ids:
+            out[_category(*seen[i]) if i in seen else "other"] += 1
+        return out
+    except Exception:
+        log.exception("Mini app type counts failed")
+        return None
+
+
 async def link_info(bot, token: str) -> dict:
     link = await db.get_link(token)
     if not link:
@@ -42,7 +80,11 @@ async def link_info(bot, token: str) -> dict:
     ids = [i for i in link.get("ids", []) if i]
     if not ids:
         return {"ok": False}
-    return {"ok": True, "count": len(ids), "label": str(link.get("label") or "")[:80], **_urls(bot, token)}
+    info = {"ok": True, "count": len(ids), "label": str(link.get("label") or "")[:80], **_urls(bot, token)}
+    types = await _type_counts(ids)
+    if types:
+        info["types"] = types
+    return info
 
 
 async def _deliver_task(bot, uid: int, link: dict):
