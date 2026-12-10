@@ -177,3 +177,4 @@ What happens
 * A bot token can be used by one channel only (and not the main / Support token).
 
 Tests: `python tests/test_chanbots.py`
+h
