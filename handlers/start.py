@@ -17,7 +17,7 @@ from database import db
 from database.db import settings as S
 from handlers import admin
 from utils.helpers import answer_soon, call, is_admin, notify_owner, render_caption, retry_seconds
-from utils import chanbots
+from utils import chanbots, sitebutton
 from utils import support as SUP
 from utils.keyboards import grid, kb, link as url_btn, ub
 from utils.ui import esc, head, hl
@@ -49,7 +49,7 @@ async def start_cmd(update, context: ContextTypes.DEFAULT_TYPE):
         if is_admin(user.id):
             await admin.send_panel(update, context)
         else:
-            await send_gate(context, user, msg.chat_id, token="")
+            await send_gate(context, user, msg.chat_id, token="", site=True)
         return
     await handle_token(context, user, msg.chat_id, token, link)
 
@@ -97,7 +97,7 @@ async def _handoff(bot, user, chat_id: int, link: dict) -> bool:
 
 
 # ------------------------------------------------------------------ join screen
-async def send_gate(context, user, chat_id: int, token: str = "", missing=None, cid=None):
+async def send_gate(context, user, chat_id: int, token: str = "", missing=None, cid=None, site=False):
     """Join screen: fixed greeting + channel buttons + verify button.
     cid = Autoposter channel (decides the force-sub list); None -> the channel of this bot, else no force-sub."""
     if missing is not None:
@@ -107,6 +107,8 @@ async def send_gate(context, user, chat_id: int, token: str = "", missing=None, 
     rows = grid([url_btn(f"📢 {ch['title'][:28]}", ch["link"], raw=True) for ch in channels])
     rows.append([ub("✅ Verify" if token else "🔄 Verify", f"chk:{token}")])
     rows += SUP.row(token)
+    if site and not token:                     # main bot welcome screen only: NetXStream site button (own row, last)
+        rows += sitebutton.rows()
 
     await call(context.bot.send_message, chat_id, render_caption(GATE_TEXT, user), reply_markup=kb(rows),
                parse_mode=ParseMode.HTML)

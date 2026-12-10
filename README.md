@@ -45,6 +45,19 @@ Put your own reverse proxy (nginx/Caddy, `proxy_buffering off`) in front of port
 
 **Koyeb / Render / Heroku:** deploy as a Docker service, add the env vars, health check path `/health`.
 
+## NetXStream button (Menu Button + /start)
+The bot shows a **NetXStream** button that opens the movie site inside Telegram: the chat **Menu Button** (next to the
+message input, set for all private chats on every start-up, also for each Autoposter channel bot) and one inline button
+at the bottom of the main bot's `/start` welcome screen (users without a link).
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `NETX_SITE_URL` | `https://netxstream.online/` | https URL to open. Set it **empty** to switch the feature off |
+| `NETX_BUTTON_TEXT` | `NetXStream` | button label |
+
+File links are not affected: `https://<domain>/<token>` still opens the files mini app directly (`MINIAPP_SHORTNAME`).
+If Telegram refuses the menu button the bot only logs a warning and keeps running.
+
 ## 3. First-time setup (inside Telegram)
 1. Create a **private channel** for storage and add the bot as **admin** (Post Messages).
 2. Send `/start` as the owner -> Admin Panel -> **Database Channel** -> forward any message from that channel.
@@ -177,4 +190,3 @@ What happens
 * A bot token can be used by one channel only (and not the main / Support token).
 
 Tests: `python tests/test_chanbots.py`
-h

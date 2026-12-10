@@ -28,6 +28,7 @@ from telegram.ext import (ApplicationBuilder, CallbackQueryHandler, CommandHandl
 import config
 from database import db
 from database.db import settings as S
+from utils import sitebutton
 from utils.helpers import is_admin, notify_owner
 from utils.ui import esc, head, hl
 
@@ -120,6 +121,7 @@ class Runtime:
             await self._teardown(app)
             raise
         self.apps[cid], self.names[cid], self.by_token[token] = app, app.bot.username, token
+        await sitebutton.set_menu_button(app.bot)      # NetXStream menu button (best effort, never raises)
         self.errors.pop(cid, None)
         log.info("Channel bot @%s started for channel %s", app.bot.username, cid)
         return app.bot.username

@@ -31,6 +31,7 @@ from utils.backup import backup_loop
 from utils import padding
 from utils import chanbots
 from utils import helpers
+from utils import sitebutton
 from utils import chats as _chats
 from utils import membership
 from utils.links import register_bot
@@ -50,6 +51,7 @@ async def post_init(app):
     await db.init_db()                                   # connect, indexes, load cached settings
     app.bot_data["health"] = await start_web_server(config.PORT, app.bot)   # /health + /<token> redirect + landing page
     helpers.MAIN["bot"] = app.bot                         # owner notices + force-sub checks always go through the main bot
+    await sitebutton.set_menu_button(app.bot)            # NetXStream chat menu button (best effort, never raises)
     try:                                                 # every Autoposter channel's OWN bot, before the first post goes out
         await asyncio.wait_for(chanbots.runtime.boot(app.bot), 90)
     except Exception as e:

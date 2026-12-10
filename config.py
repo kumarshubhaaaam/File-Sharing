@@ -38,6 +38,11 @@ WORKER_SECRET = os.getenv("WORKER_SECRET", "").strip()
 MINIAPP_SHORTNAME = os.getenv("MINIAPP_SHORTNAME", "").strip().strip("/")
 MINIAPP_SECRET = os.getenv("MINIAPP_SECRET", "").strip()
 
+# NetXStream site button: chat Menu Button + /start inline button that open the movie site inside Telegram.
+# NETX_SITE_URL empty (or not https) = feature off. See utils/sitebutton.py.
+NETX_SITE_URL = os.getenv("NETX_SITE_URL", "https://netxstream.online/").strip()
+NETX_BUTTON_TEXT = os.getenv("NETX_BUTTON_TEXT", "").strip() or "NetXStream"
+
 # Invisible padding so message bubbles are as wide as their inline buttons (0 = off). See utils/padding.py
 PAD_WIDTH = int(os.getenv("PAD_WIDTH", "34") or 0)
 
